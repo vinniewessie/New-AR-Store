@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react"
+import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from "react"
 
 export interface DBProduct {
   id: string
@@ -31,6 +31,7 @@ export interface CartItem {
 }
 
 interface StoreContextType {
+  products: DBProduct[]
   cart: CartItem[]
   addToCart: (product: DBProduct, size: string, color: string) => void
   removeFromCart: (productId: string, size: string) => void
@@ -85,8 +86,15 @@ export function getTotalStock(product: DBProduct): number {
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const [products, setProducts] = useState<DBProduct[]>([])
   const [cart, setCart] = useState<CartItem[]>([])
   const [notification, setNotification] = useState<StoreContextType["notification"]>(null)
+
+  useEffect(() => {
+    fetch("/api/products").then(r => r.json()).then(data => {
+      if (Array.isArray(data)) setProducts(data)
+    }).catch(() => {})
+  }, [])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
   const [checkoutOpen, setCheckoutOpen] = useState(false)
@@ -152,7 +160,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
-        cart, addToCart, removeFromCart, updateQuantity, clearCart,
+        products, cart, addToCart, removeFromCart, updateQuantity, clearCart,
         cartTotal, cartSubtotal, cartTax, cartItemCount,
         notification, showNotification,
         sidebarOpen, setSidebarOpen,

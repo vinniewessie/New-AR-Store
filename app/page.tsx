@@ -14,6 +14,8 @@ import { CartModal } from "@/components/cart-modal"
 import { CheckoutModal } from "@/components/checkout-modal"
 import { ReceiptModal } from "@/components/receipt-modal"
 import { ARViewer } from "@/components/ar-viewer"
+import { VirtualTryOn } from "@/components/virtual-tryon"
+import { StoreTour } from "@/components/store-tour"
 import { SiteFooter } from "@/components/site-footer"
 
 export default function Home() {
@@ -26,8 +28,10 @@ export default function Home() {
       <main>
         <HeroSection />
         <FeaturesSection />
+        <StoreTour />
         <ProductViewer />
         <ProductGrid />
+        <VirtualTryOn />
         <PaymentSection />
       </main>
       <SiteFooter />
