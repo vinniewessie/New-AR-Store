@@ -1,132 +1,302 @@
 "use client"
 
 import { useState } from "react"
-import { useStore, type ReceiptData } from "@/lib/store-context"
-import { paymentMethods } from "@/lib/products"
-import { X, Smartphone, CreditCard, Wallet, Building2, Loader2 } from "lucide-react"
+import { useStore } from "@/lib/store-context"
+import { wallets, banks } from "@/lib/products"
+import { X, ArrowLeft, Banknote, CreditCard, Clock, Smartphone, Building2, Loader2 } from "lucide-react"
 
-const iconMap: Record<string, typeof Smartphone> = {
-  Smartphone,
-  CreditCard,
-  Wallet,
-  Building2,
-}
+type PaymentType = "cash" | "credit-card" | "credit" | null
+type SubMethod = "wallet" | "bank" | null
 
 export function CheckoutModal() {
-  const {
-    checkoutOpen, setCheckoutOpen, cart, cartSubtotal, cartTax, cartShipping, cartTotal,
-    cartItemCount, setReceiptOpen, setReceiptData, clearCart, showNotification,
-  } = useStore()
-  const [activeMethod, setActiveMethod] = useState("ecocash")
+  const { checkoutOpen, setCheckoutOpen, cart, cartSubtotal, cartTax, cartTotal, clearCart, setReceiptData, setReceiptOpen } = useStore()
+  const [step, setStep] = useState(1)
+  const [paymentType, setPaymentType] = useState<PaymentType>(null)
+  const [subMethod, setSubMethod] = useState<SubMethod>(null)
+  const [selectedProvider, setSelectedProvider] = useState<string | null>(null)
   const [processing, setProcessing] = useState(false)
+  const [phoneNumber, setPhoneNumber] = useState("")
 
   if (!checkoutOpen) return null
 
-  const methodNames: Record<string, string> = {
-    ecocash: "EcoCash",
-    visa: "VISA",
-    zimswitch: "ZimSwitch",
-    bank: "Bank Transfer (CABS)",
+  function reset() {
+    setStep(1); setPaymentType(null); setSubMethod(null); setSelectedProvider(null); setProcessing(false); setPhoneNumber("")
   }
 
-  const handlePay = () => {
+  function handleClose() { reset(); setCheckoutOpen(false) }
+
+  function selectPaymentType(type: PaymentType) {
+    setPaymentType(type)
+    if (type === "credit-card") setStep(2)
+    else setStep(4)
+  }
+
+  function selectSubMethod(method: SubMethod) {
+    setSubMethod(method)
+    setStep(3)
+  }
+
+  function selectProvider(id: string) {
+    setSelectedProvider(id)
+    setStep(4)
+  }
+
+  function goBack() {
+    if (step === 4 && subMethod) setStep(3)
+    else if (step === 4) setStep(1)
+    else if (step === 3) setStep(2)
+    else if (step === 2) setStep(1)
+  }
+
+  async function handlePay() {
     setProcessing(true)
-    showNotification(`Processing ${methodNames[activeMethod]} payment...`, "info")
+    await new Promise((r) => setTimeout(r, 2500))
+    const providerName =
+      wallets.find((w) => w.id === selectedProvider)?.name ||
+      banks.find((b) => b.id === selectedProvider)?.name ||
+      (paymentType === "cash" ? "Cash" : "Credit")
 
-    setTimeout(() => {
-      setProcessing(false)
-      showNotification("Payment confirmed! Transaction successful.", "success")
-
-      const receipt: ReceiptData = {
-        receiptNumber: `EDGARS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-        date: new Date().toLocaleDateString("en-US", {
-          year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
-        }),
-        paymentMethod: methodNames[activeMethod],
-        items: [...cart],
-        subtotal: cartSubtotal,
-        tax: cartTax,
-        shipping: cartShipping,
-        total: cartTotal,
-      }
-
-      setReceiptData(receipt)
-      setCheckoutOpen(false)
-      setReceiptOpen(true)
-      clearCart()
-    }, 2000)
+    setReceiptData({
+      receiptNumber: `EDG-${Date.now().toString(36).toUpperCase()}`,
+      date: new Date().toLocaleString(),
+      paymentMethod: paymentType || "cash",
+      paymentProvider: providerName,
+      items: [...cart],
+      subtotal: cartSubtotal,
+      tax: cartTax,
+      total: cartTotal,
+    })
+    clearCart()
+    handleClose()
+    setReceiptOpen(true)
   }
+
+  const providerLabel = wallets.find((w) => w.id === selectedProvider)?.name || banks.find((b) => b.id === selectedProvider)?.name || ""
+  const stepProgress = step === 1 ? 1 : step === 2 ? 2 : step === 3 ? 2 : 3
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-foreground/50 p-5">
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-background p-8 shadow-2xl animate-in fade-in zoom-in-95 md:p-10">
-        <button
-          onClick={() => setCheckoutOpen(false)}
-          className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-          aria-label="Close checkout"
-        >
-          <X className="h-5 w-5" />
-        </button>
-
-        <h2 className="font-serif text-2xl font-extrabold text-foreground md:text-3xl">Checkout</h2>
-
-        {/* Order Summary */}
-        <div className="mt-8 rounded-xl bg-secondary p-6">
-          <h3 className="font-serif text-lg font-bold text-foreground">Order Summary</h3>
-          <div className="mt-3 flex justify-between text-sm">
-            <span className="text-muted-foreground">Items ({cartItemCount})</span>
-            <span className="font-medium">${cartSubtotal.toFixed(2)}</span>
+    <div className="fixed inset-0 z-[1000] bg-black/80 flex items-center justify-center p-4" onClick={handleClose}>
+      <div className="bg-neutral-900 border border-neutral-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95" onClick={(e) => e.stopPropagation()}>
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-neutral-800">
+          <div className="flex items-center gap-3">
+            {step > 1 && (
+              <button onClick={goBack} className="text-neutral-500 hover:text-white transition-colors">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+            )}
+            <h2 className="font-serif text-xl font-bold text-white">Checkout</h2>
           </div>
-          <div className="mt-4 flex justify-between border-t border-border pt-4 font-serif text-xl font-extrabold text-foreground">
-            <span>Total</span>
-            <span>${cartTotal.toFixed(2)}</span>
-          </div>
+          <button onClick={handleClose} className="text-neutral-500 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
 
-        {/* Payment Methods */}
-        <div className="mt-8">
-          <h3 className="font-serif text-lg font-bold text-foreground">Select Payment Method</h3>
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-            {paymentMethods.map((method) => {
-              const Icon = iconMap[method.icon]
-              return (
+        <div className="p-6">
+          {/* Step indicator */}
+          <div className="flex items-center gap-2 mb-6">
+            {[1, 2, 3].map((s) => (
+              <div key={s} className={`flex-1 h-1 rounded-full transition-colors ${stepProgress >= s ? "bg-[#ff3366]" : "bg-neutral-800"}`} />
+            ))}
+          </div>
+
+          {/* STEP 1: Payment Type */}
+          {step === 1 && (
+            <div className="space-y-3">
+              <p className="text-sm text-neutral-400 mb-4">How would you like to pay?</p>
+              {[
+                { type: "cash" as const, label: "Cash", desc: "Pay at store pickup", icon: Banknote, color: "#00A859" },
+                { type: "credit-card" as const, label: "Credit Card / Mobile", desc: "Wallet or bank transfer", icon: CreditCard, color: "#ff3366" },
+                { type: "credit" as const, label: "Buy on Credit", desc: "Pay later in installments", icon: Clock, color: "#3b82f6" },
+              ].map((opt) => (
                 <button
-                  key={method.id}
-                  onClick={() => setActiveMethod(method.id)}
-                  className={`flex flex-col items-center gap-2 rounded-xl p-4 text-center transition-all ${
-                    activeMethod === method.id
-                      ? "border-2 border-rose bg-rose-light"
-                      : "border border-border bg-background hover:border-foreground"
-                  }`}
+                  key={opt.type}
+                  onClick={() => selectPaymentType(opt.type)}
+                  className="w-full flex items-center gap-4 p-4 bg-neutral-800/50 border border-neutral-700 rounded-xl hover:border-[#ff3366]/50 hover:bg-neutral-800 transition-all text-left group"
                 >
-                  <div
-                    className="flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground"
-                    style={{ backgroundColor: method.color }}
-                  >
-                    {Icon && <Icon className="h-5 w-5" />}
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: `${opt.color}15` }}>
+                    <opt.icon className="w-6 h-6" style={{ color: opt.color }} />
                   </div>
-                  <span className="text-xs font-bold text-foreground">{method.name}</span>
+                  <div>
+                    <p className="text-white font-medium group-hover:text-[#ff3366] transition-colors">{opt.label}</p>
+                    <p className="text-xs text-neutral-500">{opt.desc}</p>
+                  </div>
                 </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Pay Button */}
-        <button
-          onClick={handlePay}
-          disabled={processing || cart.length === 0}
-          className="mt-8 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-rose py-4 font-semibold text-accent-foreground transition-all hover:-translate-y-0.5 hover:bg-rose-hover hover:shadow-lg hover:shadow-rose/30 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {processing ? (
-            <>
-              <Loader2 className="h-5 w-5 animate-spin" />
-              Processing...
-            </>
-          ) : (
-            <>Pay ${cartTotal.toFixed(2)} with {methodNames[activeMethod]}</>
+              ))}
+            </div>
           )}
-        </button>
+
+          {/* STEP 2: Sub-method (Wallet or Bank) */}
+          {step === 2 && (
+            <div className="space-y-3">
+              <p className="text-sm text-neutral-400 mb-4">Select payment channel</p>
+              <button
+                onClick={() => selectSubMethod("wallet")}
+                className="w-full flex items-center gap-4 p-4 bg-neutral-800/50 border border-neutral-700 rounded-xl hover:border-green-500/50 hover:bg-neutral-800 transition-all text-left"
+              >
+                <div className="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center">
+                  <Smartphone className="w-6 h-6 text-green-400" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-white font-medium">Mobile Wallets</p>
+                  <div className="flex gap-1.5 mt-2">
+                    {wallets.map((w) => (
+                      <div key={w.id} className="w-7 h-7 rounded-full flex items-center justify-center text-white text-[8px] font-bold" style={{ backgroundColor: w.color }}>
+                        {w.initials}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </button>
+              <button
+                onClick={() => selectSubMethod("bank")}
+                className="w-full flex items-center gap-4 p-4 bg-neutral-800/50 border border-neutral-700 rounded-xl hover:border-blue-500/50 hover:bg-neutral-800 transition-all text-left"
+              >
+                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                  <Building2 className="w-6 h-6 text-blue-400" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-white font-medium">Bank Transfer</p>
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {banks.slice(0, 4).map((b) => (
+                      <div key={b.id} className="w-7 h-7 rounded flex items-center justify-center text-white text-[7px] font-bold" style={{ backgroundColor: b.color }}>
+                        {b.initials}
+                      </div>
+                    ))}
+                    <span className="text-[10px] text-neutral-500 self-center ml-1">+4 more</span>
+                  </div>
+                </div>
+              </button>
+            </div>
+          )}
+
+          {/* STEP 3: Select specific wallet */}
+          {step === 3 && subMethod === "wallet" && (
+            <div className="space-y-3">
+              <p className="text-sm text-neutral-400 mb-4">Select your mobile wallet</p>
+              <div className="grid grid-cols-2 gap-3">
+                {wallets.map((w) => (
+                  <button
+                    key={w.id}
+                    onClick={() => selectProvider(w.id)}
+                    className="flex items-center gap-3 p-4 border rounded-xl transition-all text-left border-neutral-700 bg-neutral-800/50 hover:border-neutral-500 hover:bg-neutral-800"
+                  >
+                    <div className="w-11 h-11 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style={{ backgroundColor: w.color }}>
+                      {w.initials}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-white text-sm font-medium truncate">{w.name}</p>
+                      <p className="text-[10px] text-neutral-500 truncate">{w.description}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 3: Select specific bank */}
+          {step === 3 && subMethod === "bank" && (
+            <div className="space-y-3">
+              <p className="text-sm text-neutral-400 mb-4">Select your bank</p>
+              <div className="grid grid-cols-2 gap-3">
+                {banks.map((b) => (
+                  <button
+                    key={b.id}
+                    onClick={() => selectProvider(b.id)}
+                    className="flex items-center gap-3 p-3.5 border rounded-xl transition-all text-left border-neutral-700 bg-neutral-800/50 hover:border-neutral-500 hover:bg-neutral-800"
+                  >
+                    <div className="w-10 h-10 rounded-lg flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0" style={{ backgroundColor: b.color }}>
+                      {b.initials}
+                    </div>
+                    <p className="text-white text-sm font-medium">{b.name}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* STEP 4: Confirm & Pay */}
+          {step === 4 && !processing && (
+            <div className="space-y-5">
+              <p className="text-sm text-neutral-400 mb-2">Confirm your payment</p>
+
+              {subMethod === "wallet" && (
+                <div>
+                  <label className="block text-sm font-medium text-neutral-300 mb-2">Phone Number</label>
+                  <input
+                    type="tel"
+                    value={phoneNumber}
+                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    className="w-full bg-neutral-800 border border-neutral-700 rounded-lg px-4 py-3 text-white placeholder-neutral-500 focus:outline-none focus:border-[#ff3366] focus:ring-1 focus:ring-[#ff3366]"
+                    placeholder="07XX XXX XXX"
+                  />
+                </div>
+              )}
+
+              {subMethod === "bank" && (
+                <div className="bg-neutral-800/50 border border-neutral-700 rounded-xl p-4 text-sm space-y-1">
+                  <p className="text-neutral-300 font-medium">Transfer Details</p>
+                  <p className="text-white font-mono text-xs">Acc Name: Edgars Zimbabwe (Pvt) Ltd</p>
+                  <p className="text-neutral-400 text-xs">Acc No: 1234 5678 9012</p>
+                  <p className="text-neutral-400 text-xs">Reference: {`EDG-${Date.now().toString(36).toUpperCase().slice(0, 6)}`}</p>
+                </div>
+              )}
+
+              {paymentType === "cash" && !subMethod && (
+                <div className="bg-green-500/5 border border-green-500/20 rounded-xl p-4 text-sm">
+                  <p className="text-green-400 font-medium mb-1">Cash Payment</p>
+                  <p className="text-neutral-400">Present this order at any Edgars store to pay and collect your items.</p>
+                </div>
+              )}
+
+              {paymentType === "credit" && !subMethod && (
+                <div className="bg-blue-500/5 border border-blue-500/20 rounded-xl p-4 text-sm">
+                  <p className="text-blue-400 font-medium mb-1">Buy Now, Pay Later</p>
+                  <p className="text-neutral-400">3 monthly installments of <span className="text-white font-medium">${(cartTotal / 3).toFixed(2)}</span></p>
+                  <p className="text-neutral-600 text-xs mt-2">{"Subject to credit approval. T&Cs apply."}</p>
+                </div>
+              )}
+
+              {/* Order summary */}
+              <div className="border-t border-neutral-800 pt-4 space-y-2">
+                <div className="flex justify-between text-sm text-neutral-400">
+                  <span>Subtotal ({cart.length} items)</span>
+                  <span>${cartSubtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm text-neutral-400">
+                  <span>Tax (15.5%)</span>
+                  <span>${cartTax.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-lg font-bold text-white pt-2 border-t border-neutral-800">
+                  <span>Total</span>
+                  <span className="text-[#ff3366]">${cartTotal.toFixed(2)}</span>
+                </div>
+              </div>
+
+              {providerLabel && (
+                <p className="text-xs text-neutral-500 text-center">Paying via <span className="text-[#ff3366] font-medium">{providerLabel}</span></p>
+              )}
+
+              <button
+                onClick={handlePay}
+                disabled={cart.length === 0}
+                className="w-full bg-[#ff3366] hover:bg-[#ff1a55] text-white font-semibold py-3.5 rounded-xl transition-all hover:shadow-lg hover:shadow-[#ff3366]/20 disabled:opacity-50"
+              >
+                Pay ${cartTotal.toFixed(2)}
+              </button>
+            </div>
+          )}
+
+          {/* Processing */}
+          {processing && (
+            <div className="text-center py-16">
+              <div className="relative w-16 h-16 mx-auto mb-6">
+                <div className="absolute inset-0 rounded-full border-4 border-neutral-800" />
+                <div className="absolute inset-0 rounded-full border-4 border-[#ff3366] border-t-transparent animate-spin" />
+              </div>
+              <p className="text-white font-medium text-lg">Processing Payment</p>
+              <p className="text-sm text-neutral-500 mt-2">Please wait while we confirm your transaction</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

@@ -2,77 +2,74 @@
 
 import { useStore } from "@/lib/store-context"
 import Image from "next/image"
-import { X, Plus, Minus, Trash2, Lock } from "lucide-react"
+import { X, Plus, Minus, Trash2, Lock, ShoppingBag } from "lucide-react"
 
 export function CartModal() {
   const {
     cartOpen, setCartOpen, cart, updateQuantity, removeFromCart,
-    cartSubtotal, cartTax, cartShipping, cartTotal, setCheckoutOpen,
+    cartSubtotal, cartTax, cartTotal, setCheckoutOpen,
   } = useStore()
 
   if (!cartOpen) return null
 
-  const handleCheckout = () => {
-    setCartOpen(false)
-    setCheckoutOpen(true)
-  }
-
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-foreground/50 p-5">
-      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-background p-8 shadow-2xl animate-in fade-in zoom-in-95 md:p-10">
+    <div className="fixed inset-0 z-[1000] bg-black/80 flex items-center justify-center p-4" onClick={() => setCartOpen(false)}>
+      <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-neutral-900 border border-neutral-800 p-8 shadow-2xl animate-in fade-in zoom-in-95" onClick={(e) => e.stopPropagation()}>
         <button
           onClick={() => setCartOpen(false)}
-          className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full text-neutral-500 transition-colors hover:bg-neutral-800 hover:text-white"
           aria-label="Close cart"
         >
           <X className="h-5 w-5" />
         </button>
 
-        <h2 className="font-serif text-2xl font-extrabold text-foreground md:text-3xl">Your Shopping Bag</h2>
+        <h2 className="font-serif text-2xl font-bold text-white">Your Shopping Bag</h2>
 
-        {/* Items */}
         <div className="mt-8">
           {cart.length === 0 ? (
-            <p className="py-12 text-center text-muted-foreground">Your cart is empty</p>
+            <div className="py-16 text-center">
+              <ShoppingBag className="w-12 h-12 text-neutral-700 mx-auto mb-3" />
+              <p className="text-neutral-500">Your cart is empty</p>
+            </div>
           ) : (
             cart.map((item) => (
-              <div key={item.id} className="flex items-center gap-5 border-b border-border py-6 last:border-b-0">
-                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-secondary">
-                  <Image src={item.image} alt={item.name} fill className="object-cover" />
+              <div key={`${item.productId}-${item.selectedSize}`} className="flex items-center gap-5 border-b border-neutral-800 py-6 last:border-b-0">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-neutral-800">
+                  <Image src={item.image_url || "/images/product-jacket.jpg"} alt={item.name} fill className="object-cover" />
                 </div>
-                <div className="flex-1">
-                  <h4 className="font-semibold text-foreground">{item.name}</h4>
-                  <p className="mt-1 text-lg font-bold text-foreground">
+                <div className="flex-1 min-w-0">
+                  <h4 className="font-medium text-white truncate">{item.name}</h4>
+                  <p className="mt-1 text-sm font-bold text-[#ff3366]">
                     ${item.price.toFixed(2)} x {item.quantity}
                   </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="mt-1 text-xs text-neutral-500">
                     Color: {item.selectedColor} | Size: {item.selectedSize}
                   </p>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <button
-                      onClick={() => updateQuantity(item.id, -1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-foreground hover:text-background"
+                      onClick={() => updateQuantity(item.productId, item.selectedSize, -1)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-800 text-white transition-colors hover:bg-neutral-700"
                       aria-label="Decrease quantity"
                     >
-                      <Minus className="h-4 w-4" />
+                      <Minus className="h-3.5 w-3.5" />
                     </button>
-                    <span className="w-5 text-center font-semibold">{item.quantity}</span>
+                    <span className="w-5 text-center font-semibold text-white text-sm">{item.quantity}</span>
                     <button
-                      onClick={() => updateQuantity(item.id, 1)}
-                      className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-foreground transition-colors hover:bg-foreground hover:text-background"
+                      onClick={() => updateQuantity(item.productId, item.selectedSize, 1)}
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-800 text-white transition-colors hover:bg-neutral-700"
                       aria-label="Increase quantity"
                     >
-                      <Plus className="h-4 w-4" />
+                      <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
                   <button
-                    onClick={() => removeFromCart(item.id)}
-                    className="text-rose transition-transform hover:scale-110"
+                    onClick={() => removeFromCart(item.productId, item.selectedSize)}
+                    className="text-neutral-600 hover:text-red-400 transition-colors"
                     aria-label="Remove item"
                   >
-                    <Trash2 className="h-5 w-5" />
+                    <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -80,29 +77,24 @@ export function CartModal() {
           )}
         </div>
 
-        {/* Summary */}
         {cart.length > 0 && (
-          <div className="mt-6 border-t-2 border-border pt-6">
+          <div className="mt-6 border-t border-neutral-800 pt-6">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span className="font-medium">${cartSubtotal.toFixed(2)}</span>
+              <span className="text-neutral-400">Subtotal</span>
+              <span className="font-medium text-white">${cartSubtotal.toFixed(2)}</span>
             </div>
             <div className="mt-2 flex justify-between text-sm">
-              <span className="text-muted-foreground">Shipping</span>
-              <span className="font-medium">${cartShipping.toFixed(2)}</span>
+              <span className="text-neutral-400">Tax (15.5%)</span>
+              <span className="font-medium text-white">${cartTax.toFixed(2)}</span>
             </div>
-            <div className="mt-2 flex justify-between text-sm">
-              <span className="text-muted-foreground">Tax (15.5%)</span>
-              <span className="font-medium">${cartTax.toFixed(2)}</span>
-            </div>
-            <div className="mt-4 flex justify-between border-t border-border pt-4 font-serif text-2xl font-extrabold text-foreground">
-              <span>Total (USD)</span>
-              <span>${cartTotal.toFixed(2)}</span>
+            <div className="mt-4 flex justify-between border-t border-neutral-800 pt-4 text-xl font-bold">
+              <span className="text-white">Total (USD)</span>
+              <span className="text-[#ff3366]">${cartTotal.toFixed(2)}</span>
             </div>
 
             <button
-              onClick={handleCheckout}
-              className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-2xl bg-rose px-8 py-4 font-semibold text-accent-foreground transition-all hover:-translate-y-0.5 hover:bg-rose-hover hover:shadow-lg hover:shadow-rose/30"
+              onClick={() => { setCartOpen(false); setCheckoutOpen(true) }}
+              className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#ff3366] px-8 py-4 font-semibold text-white transition-all hover:bg-[#ff1a55] hover:shadow-lg hover:shadow-[#ff3366]/20"
             >
               <Lock className="h-5 w-5" />
               Proceed to Checkout

@@ -1,78 +1,83 @@
 "use client"
 
 import { useStore } from "@/lib/store-context"
-import { Home, Shirt, Box, CreditCard, User, HelpCircle, Settings, X } from "lucide-react"
+import { Home, Shirt, Box, CreditCard, Eye, Sparkles, X } from "lucide-react"
 
 const navItems = [
   { label: "Home", icon: Home, href: "#" },
   { label: "Shop Collection", icon: Shirt, href: "#products" },
   { label: "3D Try-On", icon: Box, href: "#viewer" },
   { label: "Payment", icon: CreditCard, href: "#payment" },
-  { label: "Account", icon: User, href: "#" },
-  { label: "Help Center", icon: HelpCircle, href: "#" },
-  { label: "Settings", icon: Settings, href: "#" },
 ]
 
 export function SidebarNav() {
-  const { sidebarOpen, setSidebarOpen } = useStore()
+  const { sidebarOpen, setSidebarOpen, setTryOnOpen, setTourOpen } = useStore()
 
   const handleNavClick = (href: string) => {
     setSidebarOpen(false)
     if (href.startsWith("#") && href.length > 1) {
-      const target = document.querySelector(href)
-      if (target) {
-        setTimeout(() => {
-          target.scrollIntoView({ behavior: "smooth", block: "start" })
-        }, 300)
-      }
+      setTimeout(() => {
+        document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" })
+      }, 300)
     }
   }
 
   return (
     <>
-      {/* Overlay */}
       {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-[999] bg-foreground/50 transition-opacity"
-          onClick={() => setSidebarOpen(false)}
-          aria-hidden="true"
-        />
+        <div className="fixed inset-0 z-[999] bg-black/60 backdrop-blur-sm" onClick={() => setSidebarOpen(false)} aria-hidden="true" />
       )}
 
-      {/* Sidebar */}
       <nav
-        className={`fixed left-0 top-0 z-[1000] flex h-full w-72 flex-col overflow-y-auto bg-background shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        className={`fixed left-0 top-0 z-[1000] flex h-full w-72 flex-col bg-neutral-900 border-r border-neutral-800 shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.4,0,0.2,1)] ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
         aria-label="Main navigation"
       >
-        <div className="flex items-center justify-between border-b border-border px-6 pb-5 pt-7">
-          <span className="font-serif text-xl font-bold text-foreground">Menu</span>
-          <button
-            onClick={() => setSidebarOpen(false)}
-            className="text-muted-foreground transition-colors hover:text-foreground"
-            aria-label="Close menu"
-          >
-            <X className="h-6 w-6" />
+        <div className="flex items-center justify-between border-b border-neutral-800 px-6 py-5">
+          <span className="font-serif text-xl font-bold text-white">
+            EDGARS <span className="text-[#ff3366]">AR</span>
+          </span>
+          <button onClick={() => setSidebarOpen(false)} className="text-neutral-500 hover:text-white transition-colors" aria-label="Close menu">
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 py-6">
+        <div className="flex-1 py-4">
           {navItems.map((item) => (
             <button
               key={item.label}
               onClick={() => handleNavClick(item.href)}
-              className="flex w-full items-center gap-4 border-l-[3px] border-transparent px-6 py-4 text-left text-foreground/80 transition-all hover:border-l-rose hover:bg-secondary hover:text-foreground"
+              className="flex w-full items-center gap-4 px-6 py-3.5 text-left text-neutral-400 transition-all hover:bg-neutral-800 hover:text-white"
             >
               <item.icon className="h-5 w-5" />
               <span className="text-sm font-medium">{item.label}</span>
             </button>
           ))}
+
+          <div className="mx-6 my-4 border-t border-neutral-800" />
+
+          <button
+            onClick={() => { setSidebarOpen(false); setTryOnOpen(true) }}
+            className="flex w-full items-center gap-4 px-6 py-3.5 text-left text-neutral-400 transition-all hover:bg-neutral-800 hover:text-white"
+          >
+            <Sparkles className="h-5 w-5" />
+            <span className="text-sm font-medium">Virtual Try-On</span>
+          </button>
+          <button
+            onClick={() => { setSidebarOpen(false); setTourOpen(true) }}
+            className="flex w-full items-center gap-4 px-6 py-3.5 text-left text-neutral-400 transition-all hover:bg-neutral-800 hover:text-white"
+          >
+            <Eye className="h-5 w-5" />
+            <span className="text-sm font-medium">360 Store Tour</span>
+          </button>
         </div>
 
-        <div className="border-t border-border px-6 py-6 text-xs text-muted-foreground">
-          <p>2026 EDGARS AR STORE</p>
-          <p>Premium Fashion AR Experience</p>
+        <div className="border-t border-neutral-800 px-6 py-5">
+          <a href="/admin/login" className="block text-xs text-neutral-600 hover:text-neutral-400 transition-colors">
+            Admin Portal
+          </a>
+          <p className="mt-2 text-[10px] text-neutral-700">2026 Edgars AR Store</p>
         </div>
       </nav>
     </>

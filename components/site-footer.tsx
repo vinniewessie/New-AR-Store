@@ -1,52 +1,37 @@
 "use client"
 
+import { wallets, banks } from "@/lib/products"
 import { MapPin, Phone, Mail } from "lucide-react"
 
 const quickLinks = [
   { label: "Home", href: "#" },
   { label: "Shop Collection", href: "#products" },
-  { label: "3D Try-On", href: "#viewer" },
+  { label: "3D Preview", href: "#viewer" },
   { label: "Payment Options", href: "#payment" },
-  { label: "How It Works", href: "#" },
 ]
-
-const paymentPartners = ["EcoCash", "OneMoney", "ZimSwitch", "VISA", "CABS Bank"]
 
 export function SiteFooter() {
   return (
-    <footer className="bg-foreground pb-10 pt-20 text-primary-foreground">
+    <footer className="bg-neutral-950 border-t border-neutral-800 pb-10 pt-20">
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
-            <h3 className="font-serif text-lg font-bold text-primary-foreground">EDGARS AR STORE</h3>
-            <p className="mt-4 text-sm leading-relaxed text-primary-foreground/60">
+            <h3 className="font-serif text-lg font-bold text-white">
+              EDGARS <span className="text-[#ff3366]">AR</span> STORE
+            </h3>
+            <p className="mt-4 text-sm leading-relaxed text-neutral-500">
               Revolutionizing fashion retail with augmented reality technology.
             </p>
-            <div className="mt-6 flex gap-4">
-              {["Facebook", "Twitter", "Instagram", "TikTok"].map((social) => (
-                <a
-                  key={social}
-                  href="#"
-                  className="text-sm text-primary-foreground/50 transition-colors hover:text-primary-foreground"
-                  aria-label={social}
-                >
-                  {social.slice(0, 2)}
-                </a>
-              ))}
-            </div>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h3 className="font-serif text-lg font-bold text-primary-foreground">Quick Links</h3>
+            <h3 className="text-sm font-semibold text-neutral-300 uppercase tracking-wider">Quick Links</h3>
             <ul className="mt-4 space-y-3">
               {quickLinks.map((link) => (
                 <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="text-sm text-primary-foreground/60 transition-colors hover:text-primary-foreground"
-                  >
+                  <a href={link.href} className="text-sm text-neutral-500 transition-colors hover:text-white">
                     {link.label}
                   </a>
                 </li>
@@ -56,35 +41,40 @@ export function SiteFooter() {
 
           {/* Payment Partners */}
           <div>
-            <h3 className="font-serif text-lg font-bold text-primary-foreground">Payment Partners</h3>
-            <ul className="mt-4 space-y-3">
-              {paymentPartners.map((partner) => (
-                <li key={partner}>
-                  <span className="text-sm text-primary-foreground/60">{partner}</span>
-                </li>
+            <h3 className="text-sm font-semibold text-neutral-300 uppercase tracking-wider">Payment Partners</h3>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {wallets.map((w) => (
+                <div key={w.id} className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[8px] font-bold" style={{ backgroundColor: w.color }}>
+                  {w.initials}
+                </div>
               ))}
-            </ul>
+              {banks.slice(0, 4).map((b) => (
+                <div key={b.id} className="w-8 h-8 rounded flex items-center justify-center text-white text-[7px] font-bold" style={{ backgroundColor: b.color }}>
+                  {b.initials}
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Contact */}
           <div>
-            <h3 className="font-serif text-lg font-bold text-primary-foreground">Contact Us</h3>
+            <h3 className="text-sm font-semibold text-neutral-300 uppercase tracking-wider">Contact</h3>
             <ul className="mt-4 space-y-3">
-              <li className="flex items-center gap-3 text-sm text-primary-foreground/60">
-                <MapPin className="h-4 w-4 shrink-0" /> Harare, Zimbabwe
+              <li className="flex items-center gap-3 text-sm text-neutral-500">
+                <MapPin className="h-4 w-4 shrink-0 text-neutral-600" /> Harare, Zimbabwe
               </li>
-              <li className="flex items-center gap-3 text-sm text-primary-foreground/60">
-                <Phone className="h-4 w-4 shrink-0" /> +263 77 123 4567
+              <li className="flex items-center gap-3 text-sm text-neutral-500">
+                <Phone className="h-4 w-4 shrink-0 text-neutral-600" /> +263 77 123 4567
               </li>
-              <li className="flex items-center gap-3 text-sm text-primary-foreground/60">
-                <Mail className="h-4 w-4 shrink-0" /> info@edgarsar.co.zw
+              <li className="flex items-center gap-3 text-sm text-neutral-500">
+                <Mail className="h-4 w-4 shrink-0 text-neutral-600" /> info@edgarsar.co.zw
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-16 border-t border-primary-foreground/10 pt-8 text-center text-xs text-primary-foreground/40">
-          2026 EDGARS AR STORE. All rights reserved. | Premium Fashion AR Experience
+        <div className="mt-16 border-t border-neutral-800 pt-8 text-center text-xs text-neutral-700">
+          2026 EDGARS AR STORE. All rights reserved.
         </div>
       </div>
     </footer>
