@@ -11,7 +11,7 @@ const navItems = [
 ]
 
 export function SidebarNav() {
-  const { sidebarOpen, setSidebarOpen, setTryOnOpen, setTourOpen } = useStore()
+  const { sidebarOpen, setSidebarOpen } = useStore()
 
   const handleNavClick = (href: string) => {
     setSidebarOpen(false)
@@ -58,14 +58,14 @@ export function SidebarNav() {
           <div className="mx-6 my-4 border-t border-neutral-800" />
 
           <button
-            onClick={() => { setSidebarOpen(false); setTryOnOpen(true) }}
+            onClick={() => { setSidebarOpen(false); setTimeout(() => document.querySelector("#tryon")?.scrollIntoView({ behavior: "smooth" }), 300) }}
             className="flex w-full items-center gap-4 px-6 py-3.5 text-left text-neutral-400 transition-all hover:bg-neutral-800 hover:text-white"
           >
             <Sparkles className="h-5 w-5" />
             <span className="text-sm font-medium">Virtual Try-On</span>
           </button>
           <button
-            onClick={() => { setSidebarOpen(false); setTourOpen(true) }}
+            onClick={() => { setSidebarOpen(false); setTimeout(() => document.querySelector("#tour")?.scrollIntoView({ behavior: "smooth" }), 300) }}
             className="flex w-full items-center gap-4 px-6 py-3.5 text-left text-neutral-400 transition-all hover:bg-neutral-800 hover:text-white"
           >
             <Eye className="h-5 w-5" />
@@ -74,7 +74,7 @@ export function SidebarNav() {
         </div>
 
         <div className="border-t border-neutral-800 px-6 py-5">
-          <a href="/admin/login" className="block text-xs text-neutral-600 hover:text-neutral-400 transition-colors">
+          <a href="/auth/login" className="block text-xs text-neutral-600 hover:text-neutral-400 transition-colors">
             Admin Portal
           </a>
           <p className="mt-2 text-[10px] text-neutral-700">2026 Edgars AR Store</p>

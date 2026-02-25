@@ -1,7 +1,7 @@
 "use client"
 
 import { useStore } from "@/lib/store-context"
-import { Menu, ShoppingBag } from "lucide-react"
+import { Menu, ShoppingBag, User } from "lucide-react"
 
 export function SiteHeader() {
   const { setSidebarOpen, setCartOpen, cartItemCount } = useStore()
@@ -16,7 +16,8 @@ export function SiteHeader() {
         <nav className="hidden md:flex items-center gap-8">
           {[
             { label: "Collection", href: "#products" },
-            { label: "3D Preview", href: "#viewer" },
+            { label: "Store Tour", href: "#tour" },
+            { label: "Try-On", href: "#tryon" },
             { label: "Payments", href: "#payment" },
           ].map((link) => (
             <a
@@ -30,6 +31,13 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-3">
+          <a
+            href="/auth/login"
+            className="hidden md:flex h-10 w-10 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
+            aria-label="Login"
+          >
+            <User className="h-5 w-5" />
+          </a>
           <button
             onClick={() => setCartOpen(true)}
             className="relative flex h-10 w-10 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-white"
