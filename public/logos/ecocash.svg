@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="60" cy="60" r="58" fill="#00A859"/>
+  <circle cx="60" cy="60" r="50" fill="#00A859" stroke="white" stroke-width="2" opacity="0.3"/>
+  <text x="60" y="45" text-anchor="middle" fill="white" font-family="Arial Black, sans-serif" font-weight="900" font-size="28">Eco</text>
+  <text x="60" y="75" text-anchor="middle" fill="white" font-family="Arial Black, sans-serif" font-weight="900" font-size="28">Cash</text>
+  <rect x="20" y="85" width="80" height="3" rx="1.5" fill="white" opacity="0.5"/>
+</svg>

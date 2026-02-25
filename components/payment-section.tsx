@@ -2,6 +2,7 @@
 
 import { wallets, banks } from "@/lib/products"
 import { Shield, Smartphone, Building2 } from "lucide-react"
+import Image from "next/image"
 
 export function PaymentSection() {
   return (
@@ -21,7 +22,7 @@ export function PaymentSection() {
         </div>
 
         {/* Mobile Wallets */}
-        <div className="mb-10">
+        <div className="mb-12">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
               <Smartphone className="w-5 h-5 text-green-400" />
@@ -35,16 +36,14 @@ export function PaymentSection() {
             {wallets.map((w) => (
               <div
                 key={w.id}
-                className="group relative bg-neutral-900 border border-neutral-800 rounded-xl p-5 text-center transition-all hover:border-neutral-700 hover:-translate-y-1 hover:shadow-xl cursor-pointer"
+                className="group relative bg-neutral-900 border border-neutral-800 rounded-xl p-6 text-center transition-all hover:border-neutral-600 hover:-translate-y-1.5 hover:shadow-2xl hover:shadow-black/50 cursor-pointer"
               >
-                <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center text-white text-lg font-bold mx-auto mb-3 shadow-lg transition-transform group-hover:scale-110"
-                  style={{ backgroundColor: w.color }}
-                >
-                  {w.initials}
+                <div className="relative w-20 h-20 mx-auto mb-4 rounded-2xl overflow-hidden shadow-lg ring-2 ring-white/5 transition-transform group-hover:scale-105">
+                  <Image src={w.logo} alt={w.name} fill className="object-cover" sizes="80px" />
                 </div>
-                <h4 className="text-sm font-bold text-white">{w.name}</h4>
-                <p className="text-[11px] text-neutral-500 mt-1">{w.description}</p>
+                <h4 className="text-sm font-bold text-white mb-0.5">{w.name}</h4>
+                <p className="text-[11px] text-neutral-500">{w.description}</p>
+                <div className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity" style={{ boxShadow: `inset 0 0 0 1px ${w.color}30` }} />
               </div>
             ))}
           </div>
@@ -65,15 +64,12 @@ export function PaymentSection() {
             {banks.map((b) => (
               <div
                 key={b.id}
-                className="group bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center gap-3 transition-all hover:border-neutral-700 hover:-translate-y-0.5 hover:shadow-lg cursor-pointer"
+                className="group bg-neutral-900 border border-neutral-800 rounded-xl p-4 flex items-center gap-3.5 transition-all hover:border-neutral-600 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/40 cursor-pointer"
               >
-                <div
-                  className="w-12 h-12 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-md transition-transform group-hover:scale-105"
-                  style={{ backgroundColor: b.color }}
-                >
-                  {b.initials}
+                <div className="relative w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 shadow-md ring-1 ring-white/5 transition-transform group-hover:scale-105">
+                  <Image src={b.logo} alt={b.name} fill className="object-cover" sizes="48px" />
                 </div>
-                <p className="text-sm font-medium text-white">{b.name}</p>
+                <p className="text-sm font-medium text-white group-hover:text-neutral-200 transition-colors">{b.name}</p>
               </div>
             ))}
           </div>

@@ -2,11 +2,13 @@
 
 import { wallets, banks } from "@/lib/products"
 import { MapPin, Phone, Mail } from "lucide-react"
+import Image from "next/image"
 
 const quickLinks = [
   { label: "Home", href: "#" },
   { label: "Shop Collection", href: "#products" },
-  { label: "3D Preview", href: "#viewer" },
+  { label: "360 Store Tour", href: "#tour" },
+  { label: "Virtual Try-On", href: "#tryon" },
   { label: "Payment Options", href: "#payment" },
 ]
 
@@ -44,13 +46,13 @@ export function SiteFooter() {
             <h3 className="text-sm font-semibold text-neutral-300 uppercase tracking-wider">Payment Partners</h3>
             <div className="mt-4 flex flex-wrap gap-2">
               {wallets.map((w) => (
-                <div key={w.id} className="w-8 h-8 rounded-full flex items-center justify-center text-white text-[8px] font-bold" style={{ backgroundColor: w.color }}>
-                  {w.initials}
+                <div key={w.id} className="relative w-9 h-9 rounded-full overflow-hidden ring-1 ring-white/10">
+                  <Image src={w.logo} alt={w.name} fill className="object-cover" sizes="36px" />
                 </div>
               ))}
               {banks.slice(0, 4).map((b) => (
-                <div key={b.id} className="w-8 h-8 rounded flex items-center justify-center text-white text-[7px] font-bold" style={{ backgroundColor: b.color }}>
-                  {b.initials}
+                <div key={b.id} className="relative w-9 h-9 rounded-lg overflow-hidden ring-1 ring-white/10">
+                  <Image src={b.logo} alt={b.name} fill className="object-cover" sizes="36px" />
                 </div>
               ))}
             </div>
