@@ -138,8 +138,8 @@ export function StoreTour() {
           {/* Panoramic View */}
           <div
             ref={containerRef}
-            className="relative overflow-hidden cursor-grab active:cursor-grabbing"
-            style={{ height: isExpanded ? "100%" : 500 }}
+            className="relative overflow-hidden cursor-grab active:cursor-grabbing h-[500px]"
+            style={isExpanded ? { height: "100%" } : undefined}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -147,11 +147,11 @@ export function StoreTour() {
             onWheel={handleWheel}
           >
             <div
-              className="absolute inset-0 transition-opacity duration-600"
+              className="absolute inset-0 transition-opacity duration-500"
               style={{
                 opacity: transitioning ? 0 : 1,
                 transform: `scale(${zoom}) translate(${panOffset.x / zoom}px, ${panOffset.y / zoom}px)`,
-                transition: dragStart ? "none" : "transform 0.3s ease",
+                transition: dragStart ? "opacity 0.5s" : "transform 0.3s ease, opacity 0.5s",
               }}
             >
               <Image
