@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="60" cy="60" r="58" fill="#0072CE"/>
-  <circle cx="60" cy="28" r="14" fill="white" opacity="0.9"/>
-  <text x="60" y="34" text-anchor="middle" fill="#0072CE" font-family="Arial Black, sans-serif" font-weight="900" font-size="16">1</text>
-  <text x="60" y="65" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-weight="700" font-size="18">One</text>
-  <text x="60" y="88" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-weight="700" font-size="18">Money</text>
-</svg>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-  <rect x="2" y="2" width="116" height="116" rx="16" fill="#F7941D"/>
-  <text x="60" y="52" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-weight="700" font-size="20">Steward</text>
-  <text x="60" y="78" text-anchor="middle" fill="white" font-family="Arial, sans-serif" font-weight="700" font-size="20">Bank</text>
-</svg>
